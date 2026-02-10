@@ -1,0 +1,56 @@
+type User @table {
+  displayName: String!
+  createdAt: Timestamp!
+  email: String
+  photoUrl: String
+  location: String
+}
+
+type Bicycle @table {
+  name: String!
+  type: String!
+  brand: String!
+  price: Float!
+  createdAt: Timestamp!
+  description: String
+  frameMaterial: String
+  wheelSize: Float
+  gears: Int
+  suspension: String
+  imageUrls: [String]
+}
+
+type Feature @table {
+  name: String!
+  value: String!
+  unit: String!
+  bicycle: Bicycle
+}
+
+type Review @table {
+  rating: Int!
+  createdAt: Timestamp!
+  updatedAt: Timestamp!
+  comment: String
+  user: User
+  bicycle: Bicycle
+}
+
+type Shop @table {
+  name: String!
+  address: String!
+  latitude: Float!
+  longitude: Float!
+  createdAt: Timestamp!
+  phone: String
+  website: String
+  hours: String
+  imageUrls: [String]
+}
+
+type ShopBicycle @table(key: ["shop", "bicycle"]) {
+  shop: Shop!
+  bicycle: Bicycle!
+  availabilityStatus: String
+  priceInShop: Float
+}
