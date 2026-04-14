@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Bike, X, RotateCcw, ToggleLeft, ToggleRight, UserCheck } from "lucide-react";
+import {
+  Bike,
+  X,
+  RotateCcw,
+  ToggleLeft,
+  ToggleRight,
+  UserCheck,
+} from "lucide-react";
 
 type SeatStatus = "available" | "occupied" | "selected" | "disabled";
 
@@ -11,7 +18,7 @@ interface Seat {
   memberNumber?: string;
 }
 
-export function SeatSelector() {
+function SeatSelector() {
   const rows = ["A", "B", "C", "D", "E"];
   const seatsPerRow = 5;
 
@@ -22,13 +29,15 @@ export function SeatSelector() {
       for (let i = 1; i <= seatsPerRow; i++) {
         // Algunos lugares ocupados aleatoriamente con números de socio
         const isOccupied = Math.random() > 0.7;
-        
+
         initialSeats.push({
           id: `${row}${i}`,
           row,
           number: i,
           status: isOccupied ? "occupied" : "available",
-          memberNumber: isOccupied ? `${Math.floor(Math.random() * 9000) + 1000}` : undefined,
+          memberNumber: isOccupied
+            ? `${Math.floor(Math.random() * 9000) + 1000}`
+            : undefined,
         });
       }
     });
@@ -37,25 +46,30 @@ export function SeatSelector() {
 
   const [isManagementMode, setIsManagementMode] = useState(false);
   const [showMemberInput, setShowMemberInput] = useState(false);
-  const [selectedSeatForInput, setSelectedSeatForInput] = useState<string | null>(null);
+  const [selectedSeatForInput, setSelectedSeatForInput] = useState<
+    string | null
+  >(null);
   const [memberNumberInput, setMemberNumberInput] = useState("");
 
   const handleSeatClick = (seatId: string) => {
-    const seat = seats.find(s => s.id === seatId);
+    const seat = seats.find((s) => s.id === seatId);
     if (!seat) return;
 
     if (isManagementMode) {
       // Modo gestión: alternar entre disponible y deshabilitado
       setSeats((prevSeats) =>
         prevSeats.map((s) => {
-          if (s.id === seatId && (s.status === "available" || s.status === "disabled")) {
+          if (
+            s.id === seatId &&
+            (s.status === "available" || s.status === "disabled")
+          ) {
             return {
               ...s,
               status: s.status === "disabled" ? "available" : "disabled",
             };
           }
           return s;
-        })
+        }),
       );
     } else {
       // Modo normal
@@ -70,8 +84,8 @@ export function SeatSelector() {
           prevSeats.map((s) =>
             s.id === seatId
               ? { ...s, status: "available", memberNumber: undefined }
-              : s
-          )
+              : s,
+          ),
         );
       }
     }
@@ -82,9 +96,13 @@ export function SeatSelector() {
       setSeats((prevSeats) =>
         prevSeats.map((seat) =>
           seat.id === selectedSeatForInput
-            ? { ...seat, status: "selected", memberNumber: memberNumberInput.trim() }
-            : seat
-        )
+            ? {
+                ...seat,
+                status: "selected",
+                memberNumber: memberNumberInput.trim(),
+              }
+            : seat,
+        ),
       );
       setShowMemberInput(false);
       setSelectedSeatForInput(null);
@@ -103,8 +121,9 @@ export function SeatSelector() {
       prevSeats.map((seat) => ({
         ...seat,
         status: seat.status === "occupied" ? "available" : seat.status,
-        memberNumber: seat.status === "occupied" ? undefined : seat.memberNumber,
-      }))
+        memberNumber:
+          seat.status === "occupied" ? undefined : seat.memberNumber,
+      })),
     );
   };
 
@@ -114,23 +133,23 @@ export function SeatSelector() {
         ...seat,
         status: seat.status === "selected" ? "occupied" : seat.status,
         // Mantener el número de socio cuando se confirma la reserva
-      }))
+      })),
     );
   };
 
   const selectedSeats = seats.filter((seat) => seat.status === "selected");
 
-  const getSeatColor = (seat: Seat) => {
-    if (seat.status === "disabled") {
-      return "bg-gray-800 cursor-pointer border-2 border-gray-700";
-    }
-    if (seat.status === "occupied") {
-      return "bg-gray-600 cursor-not-allowed";
-    }
-    if (seat.status === "selected") {
-      return "bg-blue-500 hover:bg-blue-600 cursor-pointer";
-    }
-    return "bg-green-400 hover:bg-green-500 cursor-pointer";
+  function getSeatIconColor(seat: Seat) {
+    switch(seat.status){
+      /*case "disabled":
+        return "bg-gray-800 cursor-pointer border-2 border-gray-700";
+      case "occupied":
+        return "bg-gray-600 cursor-not-allowed";
+      case "selected":
+         return "bg-blue-500 hover:bg-blue-600 cursor-pointer";*/
+      default:
+        return "bg-green-400 hover:bg-green-500 cursor-pointer";
+    }    
   };
 
   const getSeatTooltip = (seat: Seat) => {
@@ -144,8 +163,12 @@ export function SeatSelector() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold text-white mb-2">Estacionamiento de Bicicletas</h1>
-        <p className="text-gray-300">Selecciona los espacios disponibles e ingresa tu número de socio</p>
+        <h1 className="text-4xl font-bold text-white mb-2">
+          Estacionamiento de Bicicletas
+        </h1>
+        <p className="text-gray-300">
+          Selecciona de los espacios disponibles e ingresa tu número de socio
+        </p>
       </div>
 
       {/* Botones de control */}
@@ -177,7 +200,8 @@ export function SeatSelector() {
       {isManagementMode && (
         <div className="bg-purple-900 border border-purple-600 text-white text-center py-3 rounded-lg mb-6 max-w-2xl mx-auto">
           <p className="font-semibold">
-            🔧 Modo Gestión Activo - Click en los espacios para habilitar/deshabilitar
+            🔧 Modo Gestión Activo - Click en los espacios para
+            habilitar/deshabilitar
           </p>
         </div>
       )}
@@ -216,7 +240,7 @@ export function SeatSelector() {
                 disabled={!memberNumberInput.trim()}
                 className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-lg font-bold transition-colors"
               >
-                Confirmar
+                Aceptar
               </button>
             </div>
           </div>
@@ -226,10 +250,13 @@ export function SeatSelector() {
       {/* Tablero de espacios */}
       <div className="max-w-5xl mx-auto mb-8">
         {rows.map((row) => (
-          <div key={row} className="flex items-center justify-center gap-2 mb-3">
+          <div
+            key={row}
+            className="flex items-center justify-center gap-2 mb-3"
+          >
             {/* Letra de fila */}
             <div className="w-8 text-center text-white font-bold">{row}</div>
-            
+
             {/* Espacios */}
             <div className="flex gap-2">
               {seats
@@ -239,16 +266,15 @@ export function SeatSelector() {
                     key={seat.id}
                     onClick={() => handleSeatClick(seat.id)}
                     disabled={!isManagementMode && seat.status === "occupied"}
-                    className={`w-10 h-10 rounded-lg transition-all duration-200 transform hover:scale-110 flex items-center justify-center ${getSeatColor(
-                      seat
-                    )}`}
+                    /*className={`w-10 h-10 rounded-lg transition-all duration-200 transform hover:scale-110 flex items-center justify-center ${getSeatIconColor(seat)}`}*/
+                    className={getSeatIconColor(seat)}
                     title={getSeatTooltip(seat)}
                   >
-                    <Bike className="w-5 h-5 text-white" />
+                    <Bike className={`w-5 h-5 text-white`} />
                   </button>
                 ))}
             </div>
-            
+
             {/* Letra de fila (derecha) */}
             <div className="w-8 text-center text-white font-bold">{row}</div>
           </div>
@@ -313,7 +339,9 @@ export function SeatSelector() {
               </div>
               <div className="text-right">
                 <p className="text-gray-300 text-sm">Total de espacios</p>
-                <p className="text-white text-3xl font-bold">{selectedSeats.length}</p>
+                <p className="text-white text-3xl font-bold">
+                  {selectedSeats.length}
+                </p>
                 <button
                   onClick={handleConfirmReservation}
                   className="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-bold transition-colors"
@@ -328,3 +356,5 @@ export function SeatSelector() {
     </div>
   );
 }
+
+export default SeatSelector;
